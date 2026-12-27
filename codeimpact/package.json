@@ -1,3 +1,4 @@
+
 {
   "name": "codeimpact",
   "displayName": "CodeImpact",
@@ -9,15 +10,17 @@
   "categories": [
     "Other"
   ],
-  "activationEvents": [
-    "onCommand:codeimpact.findImpact"
-  ],
+  "activationEvents": [],
   "main": "./extension.js",
   "contributes": {
     "commands": [
       {
         "command": "codeimpact.findImpact",
         "title": "CodeImpact: Find Affected Files"
+      },
+      {
+        "command": "codeimpact.analyzeWorkspaceImpact",
+        "title": "ImpactLens: Analyze Workspace Impact"
       }
     ]
   },
@@ -38,5 +41,9 @@
   "overrides": {
     "diff": "^8.0.4",
     "serialize-javascript": "^7.0.6"
+  },
+  "dependencies": {
+    "tree-sitter": "^0.21.1",
+    "tree-sitter-java": "^0.23.5"
   }
 }

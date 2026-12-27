@@ -1,3 +1,6 @@
+const {
+    analyzeWorkspaceImpact
+} = require('./src/core/workspaceImpactAnalyzer');
 const vscode = require('vscode');
 const fs = require('fs');
 const path = require('path');
@@ -23,7 +26,64 @@ function activate(context) {
         .catch(error => {
             console.error('Workspace scan failed:', error);
         });
+const analyzeImpactCommand = vscode.commands.registerCommand(
+    'codeimpact.analyzeWorkspaceImpact',
+    async (uri) => {
+        try {
+            const editor = vscode.window.activeTextEditor;
 
+            const selectedUri = uri || (editor && editor.document.uri);
+
+            if (!selectedUri || selectedUri.scheme !== 'file') {
+                vscode.window.showWarningMessage(
+                    'Open or select a source file first.'
+                );
+                return;
+            }
+
+            const result = await analyzeWorkspaceImpact(
+                selectedUri.fsPath
+            );
+
+            if (!result || !result.affectedFiles) {
+                vscode.window.showInformationMessage(
+                    'No impact results were returned.'
+                );
+                return;
+            }
+
+            if (result.affectedFiles.length === 0) {
+                vscode.window.showInformationMessage(
+                    'No affected files were found.'
+                );
+                return;
+            }
+
+            vscode.window.showInformationMessage(
+                `ImpactLens found ${result.affectedFiles.length} affected file(s).`
+            );
+
+            const selectedFile = await vscode.window.showQuickPick(
+                result.affectedFiles,
+                { placeHolder: 'Select an affected file to open' }
+            );
+
+            if (selectedFile) {
+                const document = await vscode.workspace.openTextDocument(
+                    selectedFile
+                );
+
+                await vscode.window.showTextDocument(document);
+            }
+        } catch (error) {
+            vscode.window.showErrorMessage(
+                `ImpactLens analysis failed: ${error.message}`
+            );
+        }
+    }
+);
+
+context.subscriptions.push(analyzeImpactCommand);
     const command = vscode.commands.registerCommand(
         'codeimpact.findImpact',
         async function () {

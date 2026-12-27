@@ -1,10 +1,10 @@
 public class AverageMarks {
 
-    public double averageMarks() {
+    public double averageMark() {
 
         Marks marks = new Marks();
 
-        int total = marks.totalMarks(80, 75, 90);
+        int total = marks.totalMark(80, 75, 90);
 
         int numberOfSubjects = 3;
 
